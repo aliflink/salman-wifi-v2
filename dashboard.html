@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>সালমান হটস্পটস - ফ্রি ইন্টারনেট</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #eef5f2 0%, #d1fae5 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 25px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #004d40;
+      margin-bottom: 8px;
+    }
+
+    .welcome {
+      font-size: 15px;
+      color: #064e3b;
+      margin-bottom: 20px;
+    }
+
+    .status-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .status-box h3 {
+      color: #047857;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .status-box p {
+      color: #065f46;
+      font-size: 13px;
+    }
+
+    .connect-btn {
+      width: 100%;
+      padding: 14px;
+      background: #e11d74;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(225, 29, 116, 0.3);
+    }
+
+    .connect-btn:hover {
+      background: #be185d;
+    }
+
+    .connect-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    /* Popup Ad Overlay */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .popup-overlay.active {
+      display: flex;
+    }
+
+    .popup-ad {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 360px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    .popup-ad h3 {
+      font-size: 18px;
+      color: #004d40;
+      margin-bottom: 10px;
+    }
+
+    .popup-ad p {
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .ad-timer {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e11d74;
+      margin-bottom: 12px;
+    }
+
+    .close-ad-btn {
+      width: 100%;
+      padding: 12px;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-ad-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      margin-top: 15px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="brand-title">সালমান হটস্পটস ওয়াইফাই</h1>
+    <p class="welcome" id="welcome-text">স্বাগতম!</p>
+
+    <div class="status-box">
+      <h3>ফ্রি ইন্টারনেট</h3>
+      <p>অ্যাড দেখে ফ্রি ইন্টারনেট সংযোগ নিন</p>
+    </div>
+
+    <button id="startBtn" class="connect-btn">ফ্রি ইন্টারনেট চালু করুন</button>
+
+    <p class="footer-note">অ্যাড দেখার পর ইন্টারনেট সংযোগ সক্রিয় হবে</p>
+  </div>
+
+  <!-- Free Internet Ad Popup -->
+  <div id="adPopup" class="popup-overlay">
+    <div class="popup-ad">
+      <h3>ফ্রি ইন্টারনেট অ্যাড</h3>
+      <p>আপনার ফ্রি ইন্টারনেট সংযোগের জন্য এই অ্যাডটি দেখুন। অ্যাড শেষ হলে বাটন চাপুন।</p>
+      <div class="ad-timer" id="adTimer">অ্যাড দেখুন: ১০ সেকেন্ড</div>
+      <!-- এখানে আপনার অ্যাড (ছবি/ভিডিও/iframe) বসাতে পারেন -->
+      <div style="background:#f3f4f6; border-radius:10px; padding:30px 10px; margin-bottom:15px; font-size:13px; color:#6b7280;">
+        [আপনার অ্যাড এখানে দেখাবে]
+      </div>
+      <button id="closeAdBtn" class="close-ad-btn" disabled>ইন্টারনেট সংযোগ নিন</button>
+    </div>
+  </div>
+
+  <script>
+    // URL থেকে নাম ও ফোন পড়ে স্বাগতম মেসেজ দেখানো (ঐচ্ছিক)
+    const urlParams = new URLSearchParams(window.location.search);
+    const name = urlParams.get('name') || '';
+    const phone = urlParams.get('phone') || '';
+    if (name) {
+      document.getElementById('welcome-text').textContent = `স্বাগতম, ${name}!`;
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const adPopup = document.getElementById('adPopup');
+    const closeAdBtn = document.getElementById('closeAdBtn');
+    const adTimer = document.getElementById('adTimer');
+
+    let countdown = 10;
+
+    startBtn.addEventListener('click', function() {
+      adPopup.classList.add('active');
+      startBtn.disabled = true;
+
+      const timerInterval = setInterval(() => {
+        countdown--;
+        adTimer.textContent = `অ্যাড দেখুন: ${countdown} সেকেন্ড`;
+
+        if (countdown <= 0) {
+          clearInterval(timerInterval);
+          adTimer.textContent = 'অ্যাড দেখা শেষ!';
+          closeAdBtn.disabled = false;
+          closeAdBtn.textContent = 'ইন্টারনেট সংযোগ নিন';
+        }
+      }, 1000);
+    });
+
+    closeAdBtn.addEventListener('click', function() {
+      adPopup.classList.remove('active');
+      // এখানে আসল ইন্টারনেট সংযোগ লজিক বসবে (MikroTik API / radius ইত্যাদি)
+      alert('ফ্রি ইন্টারনেট সংযোগ সক্রিয় হয়েছে! (ডেমো)');
+      // window.location.href = 'http://your-mikrotik-login-url'; // আসল সংযোগ URL
+    });
+  </script>
+
+</body>
+</html>

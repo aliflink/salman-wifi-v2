@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salman Hotspots Wi-Fi — Admin Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brandOrange: '#ff5e3a',
+            brandBlue: '#0088cc',
+            warmBg: '#faf7f2',
+            bkashPink: '#e2136e',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #faf7f2;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .card-manual-gradient {
+      background: linear-gradient(135deg, #ff6b4a 0%, #f94d2c 100%);
+      box-shadow: 0 12px 28px -8px rgba(249, 77, 44, 0.35);
+    }
+    .card-bulk-gradient {
+      background: linear-gradient(135deg, #00a8e8 0%, #0082c8 100%);
+      box-shadow: 0 12px 28px -8px rgba(0, 136, 204, 0.35);
+    }
+
+    input[type="range"].bulk-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.35);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].bulk-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].bulk-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-100 selection:text-orange-700">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================================
+       ADMIN PIN LOCK SCREEN (DEFAULT HINT TEXT REMOVED AS REQUESTED)
+  ========================================================================== -->
+  <div id="adminLockScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#faf7f2]">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-xl border border-slate-200/80 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-md">
+          <i data-lucide="shield-check" class="w-7 h-7 text-emerald-400"></i>
+        </div>
+        <div class="pt-1">
+          <div class="inline-flex items-baseline font-extrabold text-xl tracking-tight select-none">
+            <span class="text-[#ff5e3a]">Salman</span>
+            <span class="text-[#0088cc] ml-1.5">Hotspots Wi-Fi</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Admin Control Panel • Security Lock</p>
+        </div>
+      </div>
+
+      <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5 text-center uppercase tracking-wider">Enter Admin PIN / Password</label>
+          <input id="adminPinInput" type="password" required placeholder="••••" autofocus class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-center font-mono text-xl tracking-[0.45em] font-extrabold focus:outline-none focus:border-[#0088cc] bg-slate-50 focus:bg-white" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="unlock" class="w-4 h-4 text-emerald-400"></i>
+          <span>UNLOCK ADMIN DASHBOARD</span>
+        </button>
+
+        <div class="text-center pt-1">
+          <a href="index.html" class="text-xs font-semibold text-[#0088cc] hover:underline">&larr; Back to Customer Portal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ADMIN DASHBOARD
+  ========================================================================== -->
+  <div id="adminDashboardApp" class="hidden min-h-screen flex-col lg:flex-row">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-sm">
+      <div>
+        <!-- Brand Logo Area -->
+        <div class="h-18 px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <a href="#" onclick="switchView('vouchers'); return false;" class="flex items-center gap-1.5 group">
+            <div class="relative flex items-baseline font-extrabold text-lg tracking-tight select-none">
+              <span class="text-[#ff5e3a]">Salman</span>
+              <span class="text-[#0088cc] ml-1">Hotspots W</span>
+              <span class="relative inline-block text-[#0088cc]">
+                <svg class="w-4 h-3 absolute -top-2 -left-1 text-emerald-500 transition-transform group-hover:-translate-y-0.5" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M2 8.5C7.5 3.5 16.5 3.5 22 8.5" />
+                  <path d="M5.5 12.5C9.2 9.2 14.8 9.2 18.5 12.5" />
+                  <circle cx="12" cy="16.5" r="1.6" fill="currentColor" stroke="none" />
+                </svg>
+                i
+              </span>
+              <span class="text-[#0088cc]">-Fi</span>
+            </div>
+          </a>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-3.5 space-y-5 overflow-y-auto max-h-[calc(100vh-140px)]">
+          <div>
+            <p data-i18n="sec_command" class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">COMMAND & MONITOR</p>
+            <ul class="space-y-1">
+              <li>
+                <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                  <span data-i18n="nav_dashboard">Dashboard</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="switchView('active_users')" data-nav="active_users" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <span class="flex items-center gap-3">
+                    <i data-lucide="wifi" class="w-4 h-4"></i>
+                    <span data-i18n="nav_active_users">Active Users</span>
+                  </span>
+                  <span id="sidebarActiveBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">4</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p data-i18n="sec_voucher_ops" class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">VOUCHER OPERATIONS</p>
+            <ul class="space-y-1">
+              <li>
+                <button onclick="switchView('vouchers')" data-nav="vouchers" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="ticket" class="w-4 h-4"></i>
+                  <span data-i18n="nav_vouchers">Vouchers</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="switchView('packages')" data-nav="packages" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="package" class="w-4 h-4"></i>
+                  <span data-i18n="nav_packages">Voucher Package</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="switchView('insights')" data-nav="insights" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                  <span data-i18n="nav_insights">Insights</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p data-i18n="sec_sys_finance" class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">SYSTEM & FINANCE</p>
+            <ul class="space-y-1">
+              <li>
+                <button onclick="switchView('finance')" data-nav="finance" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                  <span data-i18n="nav_finance">Deposit & Balance</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="switchView('telegram')" data-nav="telegram" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span data-i18n="nav_telegram">Telegram Bot</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="switchView('ads')" data-nav="ads" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                  <i data-lucide="megaphone" class="w-4 h-4"></i>
+                  <span data-i18n="nav_ads">Ads & Audio Alert</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="openMikrotikModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all">
+                  <i data-lucide="router" class="w-4 h-4 text-sky-600"></i>
+                  <span data-i18n="nav_mikrotik">MikroTik Setup</span>
+                </button>
+              </li>
+              <li>
+                <button onclick="openChangePinModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition-all">
+                  <i data-lucide="key" class="w-4 h-4 text-amber-600"></i>
+                  <span data-i18n="nav_change_pin">Change Admin PIN</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Lock / Logout Admin -->
+      <div class="p-3.5 border-t border-slate-100 space-y-1.5">
+        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span data-i18n="nav_logout">Lock & Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-800">Vouchers</h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Salman Hotspots Wi-Fi
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <a href="index.html" target="_blank" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-xs font-bold text-[#ff5e3a] transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" data-i18n="btn_front_portal">Customer Portal</span>
+          </a>
+
+          <button onclick="openMikrotikModal()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>MikroTik hEX</span>
+          </button>
+
+          <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer">
+            <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i>
+            <span class="lang-toggle-label">বাংলা</span>
+          </button>
+
+          <div class="flex items-center gap-2 pl-1">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#ff5e3a] to-[#0088cc] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+              SH
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC VIEWPORT CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <section id="view-dashboard" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Salman Hotspots Wi-Fi Cloud</span>
+              <h2 data-i18n="dash_welcome" class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-0.5">Welcome back, Admin!</h2>
+              <p data-i18n="dash_subtitle" class="text-sm text-slate-500 mt-1">Monitor live hotspot connections, generate WiFi vouchers, and track daily revenue.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchView('vouchers')" class="px-4 py-2.5 rounded-xl bg-[#ff5e3a] hover:bg-[#e84c29] text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span data-i18n="btn_create_voucher">Create Voucher</span>
+              </button>
+              <button onclick="switchView('packages')" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold border border-sky-200 transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="package" class="w-4 h-4"></i>
+                <span data-i18n="nav_packages">Voucher Package</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span data-i18n="kpi_total_earnings" class="text-xs font-semibold text-slate-500">Total Earnings</span>
+                <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+              </div>
+              <p id="dashTotalEarnings" class="text-2xl font-extrabold text-slate-800 mt-2">৳23,460.00</p>
+              <span class="text-[11px] font-medium text-emerald-600 mt-1 inline-block">+14.2% this month</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span data-i18n="kpi_avail_balance" class="text-xs font-semibold text-slate-500">Available Balance</span>
+                <span class="p-2 rounded-xl bg-sky-50 text-sky-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+              </div>
+              <p id="dashAvailBalance" class="text-2xl font-extrabold text-slate-800 mt-2">৳1,850.00</p>
+              <span class="text-[11px] font-medium text-slate-400 mt-1 inline-block">Ready for payout</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span data-i18n="kpi_today_sales" class="text-xs font-semibold text-slate-500">Today's Sales</span>
+                <span class="p-2 rounded-xl bg-orange-50 text-orange-600"><i data-lucide="flame" class="w-4 h-4"></i></span>
+              </div>
+              <p id="dashTodaySales" class="text-2xl font-extrabold text-slate-800 mt-2">৳340.00</p>
+              <span class="text-[11px] font-medium text-orange-600 mt-1 inline-block">Live counter</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span data-i18n="nav_active_users" class="text-xs font-semibold text-slate-500">Active Users</span>
+                <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="users" class="w-4 h-4"></i></span>
+              </div>
+              <p id="dashActiveCount" class="text-2xl font-extrabold text-slate-800 mt-2">4</p>
+              <span class="text-[11px] font-medium text-indigo-600 mt-1 inline-block">Online on Hotspot</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span data-i18n="kpi_total_vouchers" class="text-xs font-semibold text-slate-500">Total Vouchers</span>
+                <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="ticket" class="w-4 h-4"></i></span>
+              </div>
+              <p id="dashTotalVouchers" class="text-2xl font-extrabold text-slate-800 mt-2">0</p>
+              <span class="text-[11px] font-medium text-slate-400 mt-1 inline-block">Generated codes</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 data-i18n="recent_activity" class="font-bold text-slate-800 text-sm sm:text-base">Recent Voucher Activity</h3>
+              <button onclick="switchView('vouchers')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">View All &rarr;</button>
+            </div>
+            <div id="dashRecentList" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: VOUCHERS -->
+        <section id="view-vouchers" class="view-section space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- LEFT CARD: Manual Creation -->
+            <div class="card-manual-gradient rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
+              <i data-lucide="edit-3" class="w-24 h-24 absolute -right-4 -top-4 text-white/10 pointer-events-none"></i>
+              <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                  <i data-lucide="ticket" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                  <h2 data-i18n="manual_title" class="text-lg font-extrabold tracking-tight">Manual Creation</h2>
+                  <p data-i18n="manual_sub" class="text-xs text-white/85">Generate a single custom WiFi voucher code</p>
+                </div>
+              </div>
+
+              <form id="manualVoucherForm" onsubmit="handleCreateSingleVoucher(event)" class="space-y-4">
+                <div>
+                  <label data-i18n="lbl_custom_code" class="block text-[11px] font-bold uppercase tracking-wider text-white/90 mb-1.5">CUSTOM VOUCHER CODE</label>
+                  <div class="flex gap-2">
+                    <input id="manualCodeInput" type="text" maxlength="12" placeholder="e.g. SALMAN77" class="w-full px-3.5 py-2.5 rounded-xl bg-white/20 border border-white/30 placeholder-white/60 text-white font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-white/70 uppercase" />
+                    <button type="button" onclick="fillRandomManualCode()" title="Generate Random Code" class="px-3.5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white transition-colors flex items-center justify-center shrink-0 cursor-pointer">
+                      <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2.5">
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_days" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">DAYS</label>
+                    <input id="manualDays" type="number" min="0" max="365" value="1" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_hrs" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">HRS</label>
+                    <input id="manualHours" type="number" min="0" max="23" value="0" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_mins" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">MINS</label>
+                    <input id="manualMins" type="number" min="0" max="59" value="0" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-6">
+                    <label data-i18n="lbl_speed_limit" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">SPEED LIMIT</label>
+                    <select id="manualSpeed" class="w-full px-3 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-white/70">
+                      <option value="Unlimited" class="text-slate-800">Unlimited</option>
+                      <option value="2 Mbps" class="text-slate-800">2 Mbps</option>
+                      <option value="5 Mbps" class="text-slate-800">5 Mbps</option>
+                      <option value="10 Mbps" class="text-slate-800">10 Mbps</option>
+                      <option value="20 Mbps" class="text-slate-800">20 Mbps</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-white text-[#f94d2c] hover:bg-orange-50 font-extrabold text-xs sm:text-sm tracking-wide uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                  <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span data-i18n="btn_create_single">CREATE SINGLE VOUCHER</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- RIGHT CARD: Bulk Generation -->
+            <div class="card-bulk-gradient rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
+              <i data-lucide="layers" class="w-24 h-24 absolute -right-4 -top-4 text-white/10 pointer-events-none"></i>
+              <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                  <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                  <h2 data-i18n="bulk_title" class="text-lg font-extrabold tracking-tight">Bulk Generation</h2>
+                  <p data-i18n="bulk_sub" class="text-xs text-white/85">Create a batch of random hotspot vouchers at once</p>
+                </div>
+              </div>
+
+              <form id="bulkVoucherForm" onsubmit="handleCreateBulkVouchers(event)" class="space-y-4">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label data-i18n="lbl_quantity" class="text-[11px] font-bold uppercase tracking-wider text-white/90">QUANTITY (1 - 100)</label>
+                    <input id="bulkQtyNumber" type="number" min="1" max="100" value="15" oninput="syncBulkQty(this.value)" class="w-16 px-2 py-0.5 rounded-lg bg-white/25 border border-white/30 text-white font-extrabold text-xs text-center focus:outline-none" />
+                  </div>
+                  <div class="py-2">
+                    <input id="bulkQtySlider" type="range" min="1" max="100" value="15" oninput="syncBulkQty(this.value)" class="bulk-slider w-full" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2.5">
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_days" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">DAYS</label>
+                    <input id="bulkDays" type="number" min="0" max="365" value="7" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_hrs" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">HRS</label>
+                    <input id="bulkHours" type="number" min="0" max="23" value="0" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-2">
+                    <label data-i18n="lbl_mins" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">MINS</label>
+                    <input id="bulkMins" type="number" min="0" max="59" value="0" class="w-full px-2 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-white/70" />
+                  </div>
+                  <div class="col-span-6">
+                    <label data-i18n="lbl_speed_limit" class="block text-[10px] font-bold uppercase tracking-wider text-white/90 mb-1">SPEED LIMIT</label>
+                    <select id="bulkSpeed" class="w-full px-3 py-2 rounded-xl bg-white/20 border border-white/30 text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-white/70">
+                      <option value="Unlimited" class="text-slate-800">Unlimited</option>
+                      <option value="2 Mbps" class="text-slate-800">2 Mbps</option>
+                      <option value="5 Mbps" class="text-slate-800">5 Mbps</option>
+                      <option value="10 Mbps" class="text-slate-800">10 Mbps</option>
+                      <option value="20 Mbps" class="text-slate-800">20 Mbps</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-white text-[#0082c8] hover:bg-sky-50 font-extrabold text-xs sm:text-sm tracking-wide uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                  <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span data-i18n="btn_create_batch">GENERATE A VOUCHER BATCH</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Voucher Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/80 p-1 rounded-xl">
+                <button onclick="setVoucherFilter('ALL')" data-filter="ALL" class="voucher-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-800 shadow-2xs cursor-pointer">
+                  <span data-i18n="tab_all">All Vouchers</span> <span id="countAll" class="ml-1 text-slate-400">0</span>
+                </button>
+                <button onclick="setVoucherFilter('ACTIVE')" data-filter="ACTIVE" class="voucher-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                  <span data-i18n="tab_active">Active / In-Use</span> <span id="countActive" class="ml-1 text-sky-600">0</span>
+                </button>
+                <button onclick="setVoucherFilter('UNUSED')" data-filter="UNUSED" class="voucher-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                  <span data-i18n="tab_unused">Unused Codes</span> <span id="countUnused" class="ml-1 text-emerald-600">0</span>
+                </button>
+                <button onclick="setVoucherFilter('EXPIRED')" data-filter="EXPIRED" class="voucher-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                  <span data-i18n="tab_expired">Used / Expired</span> <span id="countExpired" class="ml-1 text-slate-400">0</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <div class="relative flex-1 sm:w-56">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="voucherSearchInput" type="text" oninput="renderVouchersTable()" placeholder="Search code..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-sky-500" />
+                </div>
+                <button onclick="openPrintModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="btn_print_vouchers">Print Slips</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th data-i18n="col_code" class="py-3.5 px-5">CODE</th>
+                    <th data-i18n="col_details" class="py-3.5 px-5">DETAILS / PROFILE</th>
+                    <th data-i18n="col_created" class="py-3.5 px-5">CREATED TIME</th>
+                    <th data-i18n="col_status" class="py-3.5 px-5">HOTSPOT STATUS</th>
+                    <th data-i18n="col_actions" class="py-3.5 px-5 text-right">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="vouchersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: VOUCHER PACKAGE -->
+        <section id="view-packages" class="view-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 data-i18n="pkg_header_title" class="text-xl font-extrabold text-slate-800">Voucher Packages</h2>
+              <p data-i18n="pkg_header_sub" class="text-sm text-slate-500">Manage your Salman Hotspots Wi-Fi plans, speeds, and pricing</p>
+            </div>
+            <button onclick="openAddPackageModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+              <span data-i18n="btn_add_package">Add New Package</span>
+            </button>
+          </div>
+          <div id="packagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- VIEW 4: INSIGHTS -->
+        <section id="view-insights" class="view-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border-2 border-emerald-100 shadow-2xs relative overflow-hidden">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TOTAL EARNINGS</span>
+              <p id="insTotalEarnings" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">৳23,460.00</p>
+              <div class="mt-3">
+                <button onclick="switchView('finance')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition-colors cursor-pointer">WITHDRAW FUNDS</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border-2 border-sky-100 shadow-2xs">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">AVAILABLE BALANCE</span>
+              <p id="insAvailBalance" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">৳1,850.00</p>
+              <p class="text-xs text-slate-400 mt-2">Instant bKash / Nagad settlement</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border-2 border-rose-100 shadow-2xs">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TODAY'S REVENUE</span>
+              <p id="insTodayRev" class="text-2xl sm:text-3xl font-extrabold text-rose-500 mt-1.5">৳340.00</p>
+              <p class="text-xs text-emerald-600 font-semibold mt-2">+18% vs yesterday</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border-2 border-amber-100 shadow-2xs">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">ACTIVE SUBSCRIBERS</span>
+              <p id="insActiveSubs" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1.5">4</p>
+              <p class="text-xs text-slate-400 mt-2">Peak concurrency: 29 users</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">Package Revenue Trends</h3>
+                <p class="text-xs text-slate-500">Daily hotspot voucher sales performance across Salman Hotspots Wi-Fi nodes</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updateChartPeriod('7d')" id="btnChart7d" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 cursor-pointer">Last 7 Days</button>
+                <button onclick="updateChartPeriod('30d')" id="btnChart30d" class="px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-xs font-bold border border-slate-200 cursor-pointer">Last 30 Days</button>
+              </div>
+            </div>
+            <div class="h-72 sm:h-80 w-full">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ACTIVE USERS -->
+        <section id="view-active_users" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-800">Connected Hotspot Users</h2>
+                <p class="text-xs text-slate-500">Real-time MikroTik Hotspot Active Sessions on Salman Hotspots Wi-Fi</p>
+              </div>
+              <button onclick="simulateNewActiveUser()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200 flex items-center gap-1.5 self-start cursor-pointer">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Simulate User Login</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-5">USER / MOBILE</th>
+                    <th class="py-3.5 px-5">VOUCHER CODE</th>
+                    <th class="py-3.5 px-5">IP ADDRESS</th>
+                    <th class="py-3.5 px-5">UPTIME</th>
+                    <th class="py-3.5 px-5 text-right">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="activeUsersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: FINANCE -->
+        <section id="view-finance" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-800">Deposit & Balance Settlement</h2>
+            <p class="text-sm text-slate-500">Recent bKash, Nagad & Rocket customer payments verified on Salman Hotspots Wi-Fi.</p>
+            <div id="financeTxList" class="divide-y divide-slate-100 border border-slate-100 rounded-xl"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: TELEGRAM -->
+        <section id="view-telegram" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 max-w-xl">
+            <h2 class="text-lg font-extrabold text-slate-800">Telegram Instant Notification Bot</h2>
+            <p class="text-sm text-slate-500">Receive instant alerts on Telegram whenever a user buys a Wi-Fi voucher.</p>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Bot Token</label>
+                <input id="tgBotToken" type="text" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Admin Chat ID</label>
+                <input id="tgChatId" type="text" placeholder="e.g. 987654321" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <button onclick="saveTelegramConfig()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Save Telegram Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: ADS + AUDIO ALERT (added; existing views unchanged) -->
+        <section id="view-ads" class="view-section hidden space-y-6">
+          <section id="admin-ad-settings" style="padding: 16px; border: 1px solid #cbd5e1; border-radius: 10px; margin-top: 0; font-family: system-ui, sans-serif; background: #ffffff;">
+            <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px;">Advertisement & Audio Alert Settings</h3>
+
+            <div style="margin-bottom: 16px; padding: 10px; background: #f8fafc; border-radius: 8px;">
+              <label style="font-weight: 600; cursor: pointer;">
+                <input type="checkbox" id="audio-alert-toggle" onchange="toggleAudioAlert()" />
+                কাস্টমার আসা-যাওয়ার অডিও অ্যালার্ট চালু রাখুন (Audio Alert Switch)
+              </label>
+              <button type="button" onclick="testCustomerAlert()" style="margin-left: 10px; padding: 4px 10px; cursor: pointer;">
+                Test Sound
+              </button>
+            </div>
+
+            <label><input type="checkbox" id="ad-enabled" checked /> Enable Hotspot Ads</label><br /><br />
+            <label>Countdown (seconds): <input type="number" id="ad-duration" value="10" min="0" max="60" /></label><br /><br />
+            <label>Banner Image URL: <input type="url" id="ad-image-url" placeholder="https://aliftelecom.com/assets/promo-banner.jpg" value="/assets/promo-banner.svg" style="width: 100%;" /></label><br /><br />
+            <label>Click Target URL: <input type="url" id="ad-target-url" placeholder="https://aliftelecom.com" value="https://aliftelecom.com" style="width: 100%;" /></label><br /><br />
+
+            <button type="button" onclick="saveAdConfig()" style="padding: 6px 12px; cursor: pointer;">Save Settings</button>
+            <a href="https://github.com/Skahmed007/portfolio-site-4smg/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" style="margin-left: 12px;">
+              Download Local Backup (ZIP)
+            </a>
+            <span id="ad-save-status" style="margin-left: 10px; color: green;"></span>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE ADMIN PIN -->
+  <div id="changePinModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-base font-extrabold text-slate-800">Change Admin PIN</h3>
+      <form onsubmit="saveNewAdminPin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">New Admin PIN</label>
+          <input id="newAdminPinInput" type="password" required minlength="4" placeholder="Enter new PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Save PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MIKROTIK SETUP -->
+  <div id="mikrotikModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-800">MikroTik RouterOS Integration</h3>
+        <button onclick="closeMikrotikModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Connect your MikroTik RB750r2 / hEX Hotspot server API credentials.</p>
+      <div class="space-y-3">
+        <input id="mkHost" type="text" value="192.168.88.1" placeholder="Router IP / DDNS" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono" />
+        <input id="mkUser" type="text" value="admin" placeholder="API Username" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="mkPass" type="password" placeholder="API Password" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeMikrotikModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">Close</button>
+        <button onclick="saveMikrotikConfig()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Save & Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PACKAGE -->
+  <div id="addPackageModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-base font-extrabold text-slate-800">Add New Wi-Fi Package</h3>
+      <form onsubmit="handleAddPackage(event)" class="space-y-3">
+        <input id="pkgTitleInput" type="text" required placeholder="Package Name (e.g. 30 Days Unlimited)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="pkgPriceInput" type="number" required placeholder="Price in BDT (e.g. 200)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="pkgDaysInput" type="number" required placeholder="Validity Days (e.g. 30)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <input id="pkgSpeedInput" type="text" value="Unlimited" placeholder="Speed (e.g. 10 Mbps)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddPackageModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">Add Package</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRINT SLIPS -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-800">Print Wi-Fi Voucher Slips</h3>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Print Now</button>
+          <button onclick="closePrintModal()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">Close</button>
+        </div>
+      </div>
+      <div id="printArea" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const SHARED_STORAGE_KEY = 'salman_hotspots_wifi_v1';
+    const ADMIN_PIN_KEY = 'salman_hotspots_admin_pin';
+    let currentFilter = 'ALL';
+    let currentLang = 'en';
+    let revenueChartInstance = null;
+
+    function getAdminPin() {
+      return localStorage.getItem(ADMIN_PIN_KEY) || '1234';
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      toast.className = `${colorClass} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered === getAdminPin()) {
+        document.getElementById('adminLockScreen').classList.add('hidden');
+        const app = document.getElementById('adminDashboardApp');
+        app.classList.remove('hidden');
+        app.classList.add('flex');
+        sessionStorage.setItem('shw_admin_unlocked', '1');
+        initDashboard();
+        showToast('Welcome to Salman Hotspots Wi-Fi Admin!');
+      } else {
+        showToast('Incorrect PIN! Please try again.', 'error');
+        document.getElementById('adminPinInput').value = '';
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('shw_admin_unlocked');
+      document.getElementById('adminDashboardApp').classList.add('hidden');
+      document.getElementById('adminDashboardApp').classList.remove('flex');
+      document.getElementById('adminLockScreen').classList.remove('hidden');
+      document.getElementById('adminPinInput').value = '';
+      showToast('Admin Dashboard Locked');
+    }
+
+    function getAppState() {
+      const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {}
+      }
+      const initial = {
+        vouchers: [
+          { code: 'SHW1024', days: 1, hours: 0, mins: 0, speed: 'Unlimited', status: 'ACTIVE', createdAt: 'Today, 10:15 AM' },
+          { code: 'SHW8892', days: 7, hours: 0, mins: 0, speed: 'Unlimited', status: 'UNUSED', createdAt: 'Today, 09:40 AM' },
+          { code: 'SHW5541', days: 30, hours: 0, mins: 0, speed: 'Unlimited', status: 'UNUSED', createdAt: 'Yesterday' }
+        ],
+        packages: [
+          { id: 1, title: '1 Day Unlimited', price: 20, days: 1, speed: 'Unlimited' },
+          { id: 2, title: '7 Days Unlimited', price: 100, days: 7, speed: 'Unlimited' },
+          { id: 3, title: '15 Days Unlimited', price: 150, days: 15, speed: 'Unlimited' },
+          { id: 4, title: '30 Days Unlimited', price: 200, days: 30, speed: 'Unlimited' }
+        ],
+        activeUsers: [
+          { user: 'সালমান ইউজার', mobile: '01712345678', code: 'SHW1024', ip: '10.5.50.12', uptime: '1h 24m', download: '412 MB' },
+          { user: 'রাকিব হাসান', mobile: '01819223344', code: 'SHW7710', ip: '10.5.50.19', uptime: '3h 10m', download: '1.1 GB' },
+          { user: 'তানভীর আহমেদ', mobile: '01911556677', code: 'SHW3321', ip: '10.5.50.25', uptime: '45m', download: '210 MB' },
+          { user: 'সুমাইয়া আক্তার', mobile: '01612889900', code: 'SHW9901', ip: '10.5.50.31', uptime: '5h 02m', download: '2.4 GB' }
+        ],
+        transactions: [
+          { id: '9K4L7M2P8X', method: 'bKash', amount: 20, mobile: '01712345678', date: 'Today, 10:15 AM' },
+          { id: '8H2J9K1L4M', method: 'Nagad', amount: 100, mobile: '01819223344', date: 'Today, 08:30 AM' }
+        ]
+      };
+      localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveAppState(state) {
+      localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('bg-orange-50', 'text-[#ff5e3a]', 'font-bold');
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-orange-50', 'text-[#ff5e3a]', 'font-bold');
+        }
+      });
+
+      const titles = {
+        dashboard: 'Dashboard Overview',
+        vouchers: 'Vouchers',
+        packages: 'Voucher Packages',
+        insights: 'Revenue Insights',
+        active_users: 'Active Hotspot Users',
+        finance: 'Deposit & Balance',
+        telegram: 'Telegram Bot',
+        ads: 'Advertisement & Audio Alert'
+      };
+      document.getElementById('pageTitle').textContent = titles[viewName] || 'Dashboard';
+
+      if (viewName === 'insights') renderRevenueChart('7d');
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+      refreshAllUI();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function generateRandomCode(prefix = 'SHW') {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = prefix;
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function fillRandomManualCode() {
+      document.getElementById('manualCodeInput').value = generateRandomCode();
+    }
+
+    function syncBulkQty(val) {
+      const num = Math.max(1, Math.min(100, parseInt(val) || 1));
+      document.getElementById('bulkQtyNumber').value = num;
+      document.getElementById('bulkQtySlider').value = num;
+    }
+
+
+    function handleCreateSingleVoucher(e) {
+      e.preventDefault();
+      const input = document.getElementById('manualCodeInput');
+      const code = (input.value.trim() || generateRandomCode()).toUpperCase();
+      const days = parseInt(document.getElementById('manualDays').value) || 0;
+      const hours = parseInt(document.getElementById('manualHours').value) || 0;
+      const mins = parseInt(document.getElementById('manualMins').value) || 0;
+      const speed = document.getElementById('manualSpeed').value;
+
+      const state = getAppState();
+      state.vouchers.unshift({
+        code, days, hours, mins, speed,
+        status: 'UNUSED',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveAppState(state);
+      input.value = '';
+      refreshAllUI();
+      showToast(`Voucher ${code} created!`);
+    }
+
+    function handleCreateBulkVouchers(e) {
+      e.preventDefault();
+      const qty = parseInt(document.getElementById('bulkQtyNumber').value) || 10;
+      const days = parseInt(document.getElementById('bulkDays').value) || 0;
+      const hours = parseInt(document.getElementById('bulkHours').value) || 0;
+      const mins = parseInt(document.getElementById('bulkMins').value) || 0;
+      const speed = document.getElementById('bulkSpeed').value;
+
+      const state = getAppState();
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      for (let i = 0; i < qty; i++) {
+        state.vouchers.unshift({
+          code: generateRandomCode(),
+          days, hours, mins, speed,
+          status: 'UNUSED',
+          createdAt: now
+        });
+      }
+      saveAppState(state);
+      refreshAllUI();
+      showToast(`${qty} vouchers generated successfully!`);
+    }
+
+    function setVoucherFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.voucher-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-800', 'shadow-2xs');
+        btn.classList.add('text-slate-600');
+        if (btn.dataset.filter === filter) {
+          btn.classList.add('bg-white', 'text-slate-800', 'shadow-2xs');
+          btn.classList.remove('text-slate-600');
+        }
+      });
+      renderVouchersTable();
+    }
+
+    function deleteVoucher(code) {
+      const state = getAppState();
+      state.vouchers = state.vouchers.filter(v => v.code !== code);
+      saveAppState(state);
+      refreshAllUI();
+      showToast(`Voucher ${code} deleted`);
+    }
+
+    function copyVoucherCode(code) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(() => showToast(`Copied: ${code}`));
+      } else {
+        showToast(`Code: ${code}`);
+      }
+    }
+
+    function renderVouchersTable() {
+      const state = getAppState();
+      const query = (document.getElementById('voucherSearchInput')?.value || '').trim().toUpperCase();
+
+      const elAll = document.getElementById('countAll');
+      const elActive = document.getElementById('countActive');
+      const elUnused = document.getElementById('countUnused');
+      const elExpired = document.getElementById('countExpired');
+      if (elAll) elAll.textContent = state.vouchers.length;
+      if (elActive) elActive.textContent = state.vouchers.filter(v => v.status === 'ACTIVE').length;
+      if (elUnused) elUnused.textContent = state.vouchers.filter(v => v.status === 'UNUSED').length;
+      if (elExpired) elExpired.textContent = state.vouchers.filter(v => v.status === 'EXPIRED').length;
+
+      const filtered = state.vouchers.filter(v => {
+        const matchTab = currentFilter === 'ALL' || v.status === currentFilter;
+        const matchQuery = !query || v.code.includes(query);
+        return matchTab && matchQuery;
+      });
+
+      const tbody = document.getElementById('vouchersTableBody');
+      if (!tbody) return;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No vouchers found</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const badgeClass = v.status === 'ACTIVE'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : v.status === 'UNUSED'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-slate-100 text-slate-500 border-slate-200';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3.5 px-5 font-mono font-extrabold text-slate-800">${v.code}</td>
+            <td class="py-3.5 px-5 text-xs text-slate-600">${v.days}d ${v.hours}h ${v.mins}m • <span class="font-semibold">${v.speed}</span></td>
+            <td class="py-3.5 px-5 text-xs text-slate-500">${v.createdAt}</td>
+            <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${v.status}</span></td>
+            <td class="py-3.5 px-5 text-right space-x-1">
+              <button onclick="copyVoucherCode('${v.code}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sky-600" title="Copy">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteVoucher('${v.code}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPackages() {
+      const state = getAppState();
+      const grid = document.getElementById('packagesGrid');
+      if (!grid) return;
+      if (!state.packages || !state.packages.length) {
+        grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full text-center py-8">No packages yet. Add one.</p>';
+        return;
+      }
+      grid.innerHTML = state.packages.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 flex flex-col gap-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="font-extrabold text-slate-800 text-sm">${p.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${p.days} days • ${p.speed}</p>
+            </div>
+            <button onclick="deletePackage(${p.id})" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="text-2xl font-extrabold text-[#ff5e3a]">৳${p.price}</div>
+          <div class="text-[11px] font-semibold text-slate-400">Valid for ${p.days} day(s)</div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function deletePackage(id) {
+      const state = getAppState();
+      state.packages = state.packages.filter(p => p.id !== id);
+      saveAppState(state);
+      refreshAllUI();
+      showToast('Package deleted');
+    }
+
+    function openAddPackageModal() {
+      document.getElementById('addPackageModal').classList.remove('hidden');
+      document.getElementById('addPackageModal').classList.add('flex');
+    }
+
+    function closeAddPackageModal() {
+      document.getElementById('addPackageModal').classList.add('hidden');
+      document.getElementById('addPackageModal').classList.remove('flex');
+    }
+
+    function handleAddPackage(e) {
+      e.preventDefault();
+      const title = document.getElementById('pkgTitleInput').value.trim();
+      const price = parseInt(document.getElementById('pkgPriceInput').value) || 0;
+      const days = parseInt(document.getElementById('pkgDaysInput').value) || 1;
+      const speed = document.getElementById('pkgSpeedInput').value.trim() || 'Unlimited';
+      const state = getAppState();
+      const nextId = state.packages.length ? Math.max(...state.packages.map(p => p.id)) + 1 : 1;
+      state.packages.push({ id: nextId, title, price, days, speed });
+      saveAppState(state);
+      closeAddPackageModal();
+      document.getElementById('pkgTitleInput').value = '';
+      document.getElementById('pkgPriceInput').value = '';
+      document.getElementById('pkgDaysInput').value = '';
+      refreshAllUI();
+      showToast('Package added');
+    }
+
+    function renderActiveUsers() {
+      const state = getAppState();
+      const tbody = document.getElementById('activeUsersTableBody');
+      if (!tbody) return;
+      const users = state.activeUsers || [];
+      announceActiveUserChanges(users);
+      const badge = document.getElementById('sidebarActiveBadge');
+      const dashCount = document.getElementById('dashActiveCount');
+      const insCount = document.getElementById('insActiveSubs');
+      if (badge) badge.textContent = users.length;
+      if (dashCount) dashCount.textContent = users.length;
+      if (insCount) insCount.textContent = users.length;
+
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No active users</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3.5 px-5">
+            <div class="font-semibold text-slate-800 text-sm">${u.user}</div>
+            <div class="text-xs text-slate-500">${u.mobile}</div>
+          </td>
+          <td class="py-3.5 px-5 font-mono font-bold text-sm">${u.code}</td>
+          <td class="py-3.5 px-5 text-xs font-mono text-slate-600">${u.ip}</td>
+          <td class="py-3.5 px-5 text-xs text-slate-600">${u.uptime}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="kickUser('${u.code}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold hover:bg-rose-100">Kick</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function kickUser(code) {
+      const state = getAppState();
+      state.activeUsers = (state.activeUsers || []).filter(u => u.code !== code);
+      // also mark voucher expired if present
+      const v = state.vouchers.find(x => x.code === code);
+      if (v) v.status = 'EXPIRED';
+      saveAppState(state);
+      refreshAllUI();
+      showToast('User disconnected');
+    }
+
+    function simulateNewActiveUser() {
+      const state = getAppState();
+      const code = generateRandomCode();
+      state.activeUsers.unshift({
+        user: 'Demo User ' + Math.floor(Math.random() * 90 + 10),
+        mobile: '017' + Math.floor(10000000 + Math.random() * 89999999),
+        code,
+        ip: '10.5.50.' + Math.floor(10 + Math.random() * 200),
+        uptime: '0m 12s',
+        download: '0.5 MB'
+      });
+      state.vouchers.unshift({
+        code, days: 1, hours: 0, mins: 0, speed: 'Unlimited',
+        status: 'ACTIVE',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveAppState(state);
+      refreshAllUI();
+      showToast('Simulated user online');
+    }
+
+    function renderFinance() {
+      const state = getAppState();
+      const list = document.getElementById('financeTxList');
+      if (!list) return;
+      const txs = state.transactions || [];
+      if (!txs.length) {
+        list.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No transactions yet</div>';
+        return;
+      }
+      list.innerHTML = txs.map(t => `
+        <div class="flex items-center justify-between px-4 py-3">
+          <div>
+            <div class="text-sm font-bold text-slate-800">${t.method} • ৳${t.amount}</div>
+            <div class="text-xs text-slate-500">${t.mobile} • ${t.date}</div>
+          </div>
+          <div class="font-mono text-xs text-slate-600">${t.id}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDashRecent() {
+      const state = getAppState();
+      const box = document.getElementById('dashRecentList');
+      if (!box) return;
+      const recent = (state.vouchers || []).slice(0, 5);
+      if (!recent.length) {
+        box.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No recent vouchers</div>';
+        return;
+      }
+      box.innerHTML = recent.map(v => `
+        <div class="flex items-center justify-between px-5 py-3.5">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center">
+              <i data-lucide="ticket" class="w-4 h-4 text-slate-500"></i>
+            </div>
+            <div>
+              <div class="font-mono font-bold text-sm text-slate-800">${v.code}</div>
+              <div class="text-[11px] text-slate-500">${v.days}d • ${v.speed}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold ${v.status === 'ACTIVE' ? 'text-sky-600' : v.status === 'UNUSED' ? 'text-emerald-600' : 'text-slate-400'}">${v.status}</div>
+            <div class="text-[10px] text-slate-400">${v.createdAt}</div>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateDashKPIs() {
+      const state = getAppState();
+      const totalV = (state.vouchers || []).length;
+      const el = document.getElementById('dashTotalVouchers');
+      if (el) el.textContent = totalV;
+    }
+
+    function refreshAllUI() {
+      renderVouchersTable();
+      renderPackages();
+      renderActiveUsers();
+      renderFinance();
+      renderDashRecent();
+      updateDashKPIs();
+    }
+
+    function openPrintModal() {
+      const state = getAppState();
+      const area = document.getElementById('printArea');
+      const unused = (state.vouchers || []).filter(v => v.status === 'UNUSED');
+      if (!unused.length) {
+        showToast('No unused vouchers to print', 'error');
+        return;
+      }
+      area.innerHTML = unused.slice(0, 30).map(v => `
+        <div class="border border-slate-300 rounded-lg p-3 text-center text-xs">
+          <div class="font-bold text-[10px] text-slate-500 mb-1">Salman Hotspots Wi-Fi</div>
+          <div class="font-mono font-extrabold text-base tracking-wider">${v.code}</div>
+          <div class="text-[10px] text-slate-600 mt-1">${v.days}d ${v.hours}h • ${v.speed}</div>
+        </div>
+      `).join('');
+      document.getElementById('printModal').classList.remove('hidden');
+      document.getElementById('printModal').classList.add('flex');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.add('hidden');
+      document.getElementById('printModal').classList.remove('flex');
+    }
+
+    function openChangePinModal() {
+      document.getElementById('changePinModal').classList.remove('hidden');
+      document.getElementById('changePinModal').classList.add('flex');
+    }
+
+    function closeChangePinModal() {
+      document.getElementById('changePinModal').classList.add('hidden');
+      document.getElementById('changePinModal').classList.remove('flex');
+    }
+
+    function saveNewAdminPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('newAdminPinInput').value.trim();
+      if (pin.length < 4) {
+        showToast('PIN must be at least 4 characters', 'error');
+        return;
+      }
+      localStorage.setItem(ADMIN_PIN_KEY, pin);
+      closeChangePinModal();
+      document.getElementById('newAdminPinInput').value = '';
+      showToast('Admin PIN updated');
+    }
+
+    function openMikrotikModal() {
+      document.getElementById('mikrotikModal').classList.remove('hidden');
+      document.getElementById('mikrotikModal').classList.add('flex');
+    }
+
+    function closeMikrotikModal() {
+      document.getElementById('mikrotikModal').classList.add('hidden');
+      document.getElementById('mikrotikModal').classList.remove('flex');
+    }
+
+    function saveMikrotikConfig() {
+      showToast('MikroTik settings saved (demo)');
+      closeMikrotikModal();
+    }
+
+    function saveTelegramConfig() {
+      showToast('Telegram settings saved (demo)');
+    }
+
+    function renderRevenueChart(period) {
+      const canvas = document.getElementById('revenueChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (revenueChartInstance) {
+        revenueChartInstance.destroy();
+        revenueChartInstance = null;
+      }
+      const labels7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const data7 = [120, 190, 80, 250, 160, 340, 220];
+      const labels30 = Array.from({ length: 30 }, (_, i) => (i + 1).toString());
+      const data30 = labels30.map(() => Math.floor(50 + Math.random() * 300));
+      const is7 = period === '7d';
+      document.getElementById('btnChart7d')?.classList.toggle('bg-emerald-50', is7);
+      document.getElementById('btnChart7d')?.classList.toggle('text-emerald-700', is7);
+      document.getElementById('btnChart7d')?.classList.toggle('border-emerald-200', is7);
+      document.getElementById('btnChart30d')?.classList.toggle('bg-emerald-50', !is7);
+      document.getElementById('btnChart30d')?.classList.toggle('text-emerald-700', !is7);
+      document.getElementById('btnChart30d')?.classList.toggle('border-emerald-200', !is7);
+
+      revenueChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: is7 ? labels7 : labels30,
+          datasets: [{
+            label: 'Revenue (৳)',
+            data: is7 ? data7 : data30,
+            borderColor: '#ff5e3a',
+            backgroundColor: 'rgba(255, 94, 58, 0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: is7 ? 4 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function updateChartPeriod(period) {
+      renderRevenueChart(period);
+    }
+
+    // Simple language toggle (labels only where data-i18n exists)
+    const i18n = {
+      en: {},
+      bn: {
+        nav_dashboard: 'ড্যাশবোর্ড',
+        nav_active_users: 'অ্যাক্টিভ ইউজার',
+        nav_vouchers: 'ভাউচার',
+        nav_packages: 'প্যাকেজ',
+        nav_insights: 'ইনসাইটস',
+        nav_finance: 'ডিপোজিট ও ব্যালেন্স',
+        nav_telegram: 'টেলিগ্রাম বট',
+        nav_ads: 'অ্যাড ও অডিও অ্যালার্ট',
+        nav_mikrotik: 'মাইক্রোটিক সেটআপ',
+        nav_change_pin: 'অ্যাডমিন পিন পরিবর্তন',
+        nav_logout: 'লক ও লগআউট',
+        btn_front_portal: 'কাস্টমার পোর্টাল',
+        dash_welcome: 'স্বাগতম, অ্যাডমিন!',
+        btn_create_voucher: 'ভাউচার তৈরি',
+        manual_title: 'ম্যানুয়াল তৈরি',
+        bulk_title: 'বাল্ক জেনারেশন',
+        btn_create_single: 'একক ভাউচার তৈরি',
+        btn_create_batch: 'বাল্ক ভাউচার তৈরি',
+        tab_all: 'সব ভাউচার',
+        tab_active: 'অ্যাক্টিভ',
+        tab_unused: 'অব্যবহৃত',
+        tab_expired: 'মেয়াদোত্তীর্ণ',
+        btn_print_vouchers: 'প্রিন্ট স্লিপ',
+        btn_add_package: 'নতুন প্যাকেজ'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'bn' : 'en';
+      const label = document.querySelector('.lang-toggle-label');
+      if (label) label.textContent = currentLang === 'en' ? 'বাংলা' : 'English';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (currentLang === 'bn' && i18n.bn[key]) {
+          el.textContent = i18n.bn[key];
+        } else if (el.dataset.en) {
+          el.textContent = el.dataset.en;
+        }
+      });
+    }
+
+    function initDashboard() {
+      // restore session
+      if (sessionStorage.getItem('shw_admin_unlocked') === '1') {
+        document.getElementById('adminLockScreen').classList.add('hidden');
+        const app = document.getElementById('adminDashboardApp');
+        app.classList.remove('hidden');
+        app.classList.add('flex');
+      }
+      switchView('vouchers');
+      refreshAllUI();
+      if (window.lucide) lucide.createIcons();
+      startActiveUserAudioPoll();
+    }
+
+    function announceActiveUserChanges(users) {
+      const next = new Map();
+      (users || []).forEach(u => {
+        const key = String(u.code || u.mobile || u.user || '');
+        if (!key) return;
+        next.set(key, u.user || u.mobile || 'একজন কাস্টমার');
+      });
+      if (announceActiveUserChanges.prev) {
+        next.forEach((name, key) => {
+          if (!announceActiveUserChanges.prev.has(key)) notifyCustomerEvent('join', name);
+        });
+        announceActiveUserChanges.prev.forEach((name, key) => {
+          if (!next.has(key)) notifyCustomerEvent('leave', name);
+        });
+      }
+      announceActiveUserChanges.prev = next;
+    }
+
+    function startActiveUserAudioPoll() {
+      if (window.__alifActiveUserPoll) return;
+      window.__alifActiveUserPoll = setInterval(() => {
+        try {
+          const state = getAppState();
+          const sig = (state.activeUsers || []).map(u => u.code || u.user).join('|');
+          if (sig !== startActiveUserAudioPoll.lastSig) {
+            startActiveUserAudioPoll.lastSig = sig;
+            refreshAllUI();
+          }
+        } catch (err) {}
+      }, 4000);
+      try {
+        const state = getAppState();
+        startActiveUserAudioPoll.lastSig = (state.activeUsers || []).map(u => u.code || u.user).join('|');
+      } catch (err) {}
+    }
+
+    (function initAudioSwitch() {
+      const toggle = document.getElementById('audio-alert-toggle');
+      if (!toggle) return;
+      const saved = localStorage.getItem('alif_audio_alert');
+      toggle.checked = saved === null ? true : saved === 'true';
+      try {
+        const adRaw = localStorage.getItem('alif_ad_config');
+        if (adRaw) {
+          const cfg = JSON.parse(adRaw);
+          const enabled = document.getElementById('ad-enabled');
+          const duration = document.getElementById('ad-duration');
+          const image = document.getElementById('ad-image-url');
+          const target = document.getElementById('ad-target-url');
+          if (enabled && typeof cfg.enabled === 'boolean') enabled.checked = cfg.enabled;
+          if (duration && cfg.durationSeconds != null) duration.value = cfg.durationSeconds;
+          if (image && cfg.imageUrl) image.value = cfg.imageUrl;
+          if (target && cfg.targetUrl) target.value = cfg.targetUrl;
+        }
+      } catch (err) {}
+    })();
+
+    function toggleAudioAlert() {
+      const isOn = document.getElementById('audio-alert-toggle').checked;
+      localStorage.setItem('alif_audio_alert', String(isOn));
+    }
+
+    function notifyCustomerEvent(type, customerName) {
+      const isAudioOn = localStorage.getItem('alif_audio_alert') !== 'false';
+      if (!isAudioOn || !('speechSynthesis' in window)) return;
+
+      const name = customerName || 'একজন কাস্টমার';
+      const text = type === 'join'
+        ? name + ' ওয়াইফাইয়ে যুক্ত হয়েছেন'
+        : name + ' ওয়াইফাই থেকে বিচ্ছিন্ন হয়েছেন';
+
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = 'bn-BD';
+      msg.rate = 1.0;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function testCustomerAlert() {
+      notifyCustomerEvent('join', 'নতুন কাস্টমার');
+    }
+
+    function saveAdConfig() {
+      const config = {
+        enabled: document.getElementById('ad-enabled').checked,
+        durationSeconds: parseInt(document.getElementById('ad-duration').value || '10', 10),
+        imageUrl: document.getElementById('ad-image-url').value.trim(),
+        targetUrl: document.getElementById('ad-target-url').value.trim(),
+        altText: 'Alif Telecom High-Speed Wi-Fi'
+      };
+      localStorage.setItem('alif_ad_config', JSON.stringify(config));
+      const status = document.getElementById('ad-save-status');
+      if (status) status.textContent = 'Saved!';
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      if (sessionStorage.getItem('shw_admin_unlocked') === '1') {
+        document.getElementById('adminLockScreen').classList.add('hidden');
+        const app = document.getElementById('adminDashboardApp');
+        app.classList.remove('hidden');
+        app.classList.add('flex');
+        initDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
